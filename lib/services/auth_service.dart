@@ -25,7 +25,8 @@ abstract class AuthService {
   Future<AppUser> signIn(String email, String password);
   Future<void> signOut();
   Future<AppUser> updateProfile(String uid, String name, String email);
-  Future<void> changePassword(String uid, String currentPassword, String newPassword);
+  Future<void> changePassword(
+      String uid, String currentPassword, String newPassword);
 }
 
 /// TEMPORARY on-device implementation used in Phase 3 so the project runs from
@@ -42,7 +43,8 @@ class LocalAuthService implements AuthService {
   final Duration latency;
   final Uuid _uuid = const Uuid();
 
-  LocalAuthService(this._prefs, {this.latency = const Duration(milliseconds: 500)});
+  LocalAuthService(this._prefs,
+      {this.latency = const Duration(milliseconds: 500)});
 
   List<Map<String, dynamic>> _readUsers() {
     final raw = _prefs.getString(_usersKey);
