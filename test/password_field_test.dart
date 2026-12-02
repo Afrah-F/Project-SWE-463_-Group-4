@@ -16,8 +16,9 @@ void main() {
       ),
     ));
 
-    bool obscured(int i) =>
-        tester.widget<EditableText>(find.byType(EditableText).at(i)).obscureText;
+    bool obscured(int i) => tester
+        .widget<EditableText>(find.byType(EditableText).at(i))
+        .obscureText;
 
     expect(find.byIcon(Icons.visibility), findsNWidgets(2));
     expect(obscured(0), isTrue);

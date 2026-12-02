@@ -32,6 +32,11 @@ dependencies:
 
   # Password hashing for the temporary local auth service
   crypto: ^3.0.5
+  firebase_core: ^5.2.0
+  firebase_auth: ^7.1.0
+  sqflite_common_ffi_web: ^1.2.2
+  sqflite_common: ^2.5.17
+  web: ^1.1.2
 
 dev_dependencies:
   flutter_test:

@@ -21,7 +21,8 @@ void main() {
       await auth.signOut();
       expect(await auth.restoreSession(), isNull);
 
-      expect((await auth.signIn('sara@example.com', 'password1')).uid, user.uid);
+      expect(
+          (await auth.signIn('sara@example.com', 'password1')).uid, user.uid);
       expect((await auth.restoreSession())?.uid, user.uid);
 
       expect(
@@ -45,10 +46,12 @@ void main() {
         throwsA(isA<AuthException>()
             .having((e) => e.code, 'code', 'auth_wrong_current')),
       );
-      expect((await auth.signIn('sara@example.com', 'newpassword1')).uid, user.uid);
+      expect((await auth.signIn('sara@example.com', 'newpassword1')).uid,
+          user.uid);
     });
 
-    test('profile name and email can be changed, but not to a taken email', () async {
+    test('profile name and email can be changed, but not to a taken email',
+        () async {
       final auth = LocalAuthService(prefs, latency: Duration.zero);
       final sara = await auth.signUp('Sara', 'sara@example.com', 'password1');
       await auth.signUp('Other', 'other@example.com', 'password2');
@@ -57,7 +60,8 @@ void main() {
           await auth.updateProfile(sara.uid, 'Sara E.', 'Sara.New@Example.com');
       expect(updated.name, 'Sara E.');
       expect(updated.email, 'sara.new@example.com');
-      expect((await auth.signIn('sara.new@example.com', 'password1')).uid, sara.uid);
+      expect((await auth.signIn('sara.new@example.com', 'password1')).uid,
+          sara.uid);
 
       // Keeping your own email is fine; another account's email is rejected.
       await auth.updateProfile(sara.uid, 'Sara E.', 'sara.new@example.com');
