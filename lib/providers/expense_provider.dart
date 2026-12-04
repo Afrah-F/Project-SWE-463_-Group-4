@@ -78,7 +78,8 @@ class ExpenseProvider extends ChangeNotifier {
   }) async {
     final uid = _uid;
     if (uid == null) return;
-    final cleanNote = (note == null || note.trim().isEmpty) ? null : note.trim();
+    final cleanNote =
+        (note == null || note.trim().isEmpty) ? null : note.trim();
     _expenses = _sorted([
       ..._expenses,
       Expense(
@@ -103,7 +104,8 @@ class ExpenseProvider extends ChangeNotifier {
     String? note,
     required bool isRecurring,
   }) async {
-    final cleanNote = (note == null || note.trim().isEmpty) ? null : note.trim();
+    final cleanNote =
+        (note == null || note.trim().isEmpty) ? null : note.trim();
     _expenses = _sorted(_expenses.map((e) {
       if (e.id != id) return e;
       return e.copyWith(

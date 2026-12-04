@@ -41,7 +41,8 @@ class _ExpenseFormScreenState extends State<ExpenseFormScreen> {
   void initState() {
     super.initState();
     final e = widget.expense;
-    _amount = TextEditingController(text: e == null ? '' : e.amount.toStringAsFixed(2));
+    _amount = TextEditingController(
+        text: e == null ? '' : e.amount.toStringAsFixed(2));
     _note = TextEditingController(text: e?.note ?? '');
     _categoryId = e?.categoryId;
     _date = e?.date ?? DateTime.now();
@@ -107,7 +108,8 @@ class _ExpenseFormScreenState extends State<ExpenseFormScreen> {
     } catch (_) {
       if (!mounted) return;
       setState(() => _saving = false);
-      messenger.showSnackBar(SnackBar(content: Text(context.rt('err_save_failed'))));
+      messenger
+          .showSnackBar(SnackBar(content: Text(context.rt('err_save_failed'))));
     }
   }
 
@@ -216,9 +218,11 @@ class _ExpenseFormScreenState extends State<ExpenseFormScreen> {
                       child: InputDecorator(
                         decoration: InputDecoration(
                           labelText: context.t('date'),
-                          suffixIcon: const Icon(Icons.calendar_today, size: 18),
+                          suffixIcon:
+                              const Icon(Icons.calendar_today, size: 18),
                         ),
-                        child: Text(formatShortDate(_date, settings.languageCode)),
+                        child:
+                            Text(formatShortDate(_date, settings.languageCode)),
                       ),
                     ),
                     const SizedBox(height: 14),
@@ -234,9 +238,11 @@ class _ExpenseFormScreenState extends State<ExpenseFormScreen> {
                     AppCard(
                       padding: const EdgeInsets.symmetric(horizontal: 8),
                       child: SwitchListTile(
-                        contentPadding: const EdgeInsets.symmetric(horizontal: 8),
+                        contentPadding:
+                            const EdgeInsets.symmetric(horizontal: 8),
                         title: Text(context.t('repeat_monthly'),
-                            style: const TextStyle(fontWeight: FontWeight.w600)),
+                            style:
+                                const TextStyle(fontWeight: FontWeight.w600)),
                         subtitle: Text(context.t('repeat_monthly_hint'),
                             style: const TextStyle(fontSize: 12)),
                         value: _repeat,

@@ -27,7 +27,8 @@ class CategoryProvider extends ChangeNotifier {
     return null;
   }
 
-  Map<String, BudgetCategory> get byIdMap => {for (final c in _categories) c.id: c};
+  Map<String, BudgetCategory> get byIdMap =>
+      {for (final c in _categories) c.id: c};
 
   /// Called by the ProxyProvider whenever the signed-in user changes.
   void setUser(String? uid) {
