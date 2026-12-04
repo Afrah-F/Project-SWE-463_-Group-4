@@ -19,7 +19,8 @@ void main() {
     );
     expect(due.length, 2);
     expect(due.map((e) => e.date.month).toSet(), {9, 10});
-    expect(due.every((e) => e.recurringSourceId == 'r1' && !e.isRecurring), isTrue);
+    expect(due.every((e) => e.recurringSourceId == 'r1' && !e.isRecurring),
+        isTrue);
     // September has 30 days, so day 31 is clamped to 30.
     expect(due.firstWhere((e) => e.date.month == 9).date.day, 30);
   });
@@ -34,12 +35,14 @@ void main() {
       date: DateTime(2026, 10, 1),
       recurringSourceId: 'r1',
     );
-    expect(RecurringService.generateDue([origin, copy], DateTime(2026, 10, 20)), isEmpty);
+    expect(RecurringService.generateDue([origin, copy], DateTime(2026, 10, 20)),
+        isEmpty);
   });
 
   test('creates nothing when the expense was logged this month', () {
     expect(
-      RecurringService.generateDue([rent(DateTime(2026, 10, 3))], DateTime(2026, 10, 20)),
+      RecurringService.generateDue(
+          [rent(DateTime(2026, 10, 3))], DateTime(2026, 10, 20)),
       isEmpty,
     );
   });

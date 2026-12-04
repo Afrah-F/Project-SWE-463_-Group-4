@@ -28,7 +28,8 @@ class BudgetsScreen extends StatelessWidget {
     if (categories.loading) {
       list = const LoadingView();
     } else if (categories.errorKey != null) {
-      list = ErrorView(messageKey: categories.errorKey!, onRetry: categories.load);
+      list =
+          ErrorView(messageKey: categories.errorKey!, onRetry: categories.load);
     } else if (categories.categories.isEmpty) {
       list = ListView(
         padding: const EdgeInsets.all(16),
@@ -79,7 +80,8 @@ class BudgetsScreen extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          formatMonthYear(now, settings.languageCode).toUpperCase(),
+                          formatMonthYear(now, settings.languageCode)
+                              .toUpperCase(),
                           style: const TextStyle(
                               fontSize: 11,
                               letterSpacing: 1.5,
@@ -99,7 +101,8 @@ class BudgetsScreen extends StatelessWidget {
                       minimumSize: const Size(0, 40),
                       padding: const EdgeInsets.symmetric(horizontal: 16),
                     ),
-                    onPressed: () => Navigator.of(context).pushNamed('/category-form'),
+                    onPressed: () =>
+                        Navigator.of(context).pushNamed('/category-form'),
                     icon: const Icon(Icons.add, size: 18),
                     label: Text(context.t('category')),
                   ),

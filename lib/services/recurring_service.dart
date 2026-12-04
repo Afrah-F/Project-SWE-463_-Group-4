@@ -13,14 +13,16 @@ class RecurringService {
     final created = <Expense>[];
     final currentMonth = DateTime(now.year, now.month);
 
-    for (final origin in all.where((e) => e.isRecurring && e.recurringSourceId == null)) {
+    for (final origin
+        in all.where((e) => e.isRecurring && e.recurringSourceId == null)) {
       var month = DateTime(origin.date.year, origin.date.month + 1);
       var guard = 0; // never create more than 10 years of catch-up copies
       while (!month.isAfter(currentMonth) && guard < 120) {
         final exists = all.any((e) =>
             e.recurringSourceId == origin.id && isSameMonth(e.date, month));
         if (!exists) {
-          final day = origin.date.day.clamp(1, daysInMonth(month.year, month.month));
+          final day =
+              origin.date.day.clamp(1, daysInMonth(month.year, month.month));
           created.add(Expense(
             id: _uuid.v4(),
             userId: origin.userId,

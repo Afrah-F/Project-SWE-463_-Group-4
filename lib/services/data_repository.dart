@@ -58,7 +58,8 @@ class LocalDataRepository implements DataRepository {
     final raw = _prefs.getString(_k('categories', uid));
     if (raw == null) return null;
     return (jsonDecode(raw) as List)
-        .map((e) => BudgetCategory.fromJson(Map<String, dynamic>.from(e as Map)))
+        .map(
+            (e) => BudgetCategory.fromJson(Map<String, dynamic>.from(e as Map)))
         .toList();
   }
 
@@ -85,7 +86,8 @@ class LocalDataRepository implements DataRepository {
   Future<SavingsGoal?> loadGoal(String uid) async {
     final raw = _prefs.getString(_k('goal', uid));
     if (raw == null) return null;
-    return SavingsGoal.fromJson(Map<String, dynamic>.from(jsonDecode(raw) as Map));
+    return SavingsGoal.fromJson(
+        Map<String, dynamic>.from(jsonDecode(raw) as Map));
   }
 
   @override

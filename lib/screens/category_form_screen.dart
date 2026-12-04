@@ -81,7 +81,8 @@ class _CategoryFormScreenState extends State<CategoryFormScreen> {
     } catch (_) {
       if (!mounted) return;
       setState(() => _saving = false);
-      messenger.showSnackBar(SnackBar(content: Text(context.rt('err_save_failed'))));
+      messenger
+          .showSnackBar(SnackBar(content: Text(context.rt('err_save_failed'))));
     }
   }
 
@@ -155,7 +156,8 @@ class _CategoryFormScreenState extends State<CategoryFormScreen> {
               const SizedBox(height: 14),
               TextFormField(
                 controller: _limit,
-                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                keyboardType:
+                    const TextInputType.numberWithOptions(decimal: true),
                 decoration: InputDecoration(
                   labelText: '${context.t('monthly_limit')} ($currency)',
                   hintText: '0',
@@ -217,12 +219,15 @@ class _CategoryFormScreenState extends State<CategoryFormScreen> {
                           color: Color(c),
                           shape: BoxShape.circle,
                           border: Border.all(
-                            color: _colorValue == c ? Colors.black87 : Colors.transparent,
+                            color: _colorValue == c
+                                ? Colors.black87
+                                : Colors.transparent,
                             width: 2.5,
                           ),
                         ),
                         child: _colorValue == c
-                            ? const Icon(Icons.check, color: Colors.white, size: 18)
+                            ? const Icon(Icons.check,
+                                color: Colors.white, size: 18)
                             : null,
                       ),
                     ),
@@ -236,7 +241,8 @@ class _CategoryFormScreenState extends State<CategoryFormScreen> {
               if (_isEdit) ...[
                 const SizedBox(height: 10),
                 OutlinedButton.icon(
-                  style: OutlinedButton.styleFrom(foregroundColor: AppTheme.danger),
+                  style: OutlinedButton.styleFrom(
+                      foregroundColor: AppTheme.danger),
                   onPressed: _delete,
                   icon: const Icon(Icons.delete_outline),
                   label: Text(context.t('delete')),
