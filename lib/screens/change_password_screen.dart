@@ -89,7 +89,9 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                       validator: (v) {
                         final k = Validators.required(v);
                         if (k != null) return context.rt(k);
-                        return _wrongCurrent ? context.rt('auth_wrong_current') : null;
+                        return _wrongCurrent
+                            ? context.rt('auth_wrong_current')
+                            : null;
                       },
                     ),
                     const SizedBox(height: 14),
@@ -113,7 +115,8 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                         return k == null ? null : context.rt(k);
                       },
                     ),
-                    if (auth.errorKey != null && auth.errorKey != 'auth_wrong_current') ...[
+                    if (auth.errorKey != null &&
+                        auth.errorKey != 'auth_wrong_current') ...[
                       const SizedBox(height: 12),
                       Align(
                         alignment: AlignmentDirectional.centerStart,

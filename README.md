@@ -21,21 +21,17 @@ The application supports English and Arabic, including right-to-left layouts. Ph
 - Firebase project with Email/Password authentication enabled
 - Firebase CLI and FlutterFire CLI for configuration
 
-### Firebase Configuration
+### Firebase web configuration
 
-If Firebase configuration is not already available, run:
+Use the team's authorized Firebase web app with Email/Password sign-in enabled. Ask the project owner for the matching web API key or copy it from the web app configuration in Firebase project settings. The project and web app identifiers are already in `lib/firebase_options.dart`.
 
-```bash
-firebase login
-dart pub global activate flutterfire_cli
-dart pub global run flutterfire_cli:flutterfire configure --platforms=web
+In the project root, create a local file named `.mizania.local.json` with this entry, replacing the placeholder on your computer:
+
+```json
+{"MIZANIA_FIREBASE_WEB_API_KEY": "YOUR_WEB_APP_API_KEY"}
 ```
 
-Select the authorized Firebase project and enable Email/Password authentication in Firebase Console.
-
-The application initializes Firebase using `firebase_options.dart`.
-
-Private credentials, passwords, and service-account files must not be committed to the repository.
+The file is ignored by Git. Pass it to Flutter with `--dart-define-from-file=.mizania.local.json` when running or building the web app. A clean checkout can resolve the Firebase options import without a generated file. Live sign-in requires the matching value. Only client configuration belongs in a web build. Keep service-account keys and passwords out of client code.
 
 ### SQLite Web Configuration
 
@@ -59,7 +55,7 @@ The web directory must contain the required SQLite WebAssembly and worker files:
 ### Run the Application
 
 ```bash
-flutter run -d web-server --web-hostname=localhost --web-port=8080
+flutter run -d web-server --web-hostname=localhost --web-port=8080 --dart-define-from-file=.mizania.local.json
 ```
 
 Open Google Chrome and navigate to:

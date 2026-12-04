@@ -128,10 +128,12 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
             AppCard(
               child: ListTile(
                 contentPadding: EdgeInsets.zero,
-                leading: const Icon(Icons.lock_outline, color: AppTheme.primary),
+                leading:
+                    const Icon(Icons.lock_outline, color: AppTheme.primary),
                 title: Text(context.t('change_password')),
                 trailing: const Icon(Icons.chevron_right),
-                onTap: () => Navigator.of(context).pushNamed('/change-password'),
+                onTap: () =>
+                    Navigator.of(context).pushNamed('/change-password'),
               ),
             ),
           ],
