@@ -149,9 +149,11 @@ class _ReportsScreenState extends State<ReportsScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(context.t('total_spent'),
-                  style: const TextStyle(color: AppTheme.mutedText, fontSize: 12)),
+                  style:
+                      const TextStyle(color: AppTheme.mutedText, fontSize: 12)),
               Text(formatMoney(total, currency),
-                  style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w800)),
+                  style: const TextStyle(
+                      fontSize: 26, fontWeight: FontWeight.w800)),
             ],
           ),
         ),
@@ -161,7 +163,8 @@ class _ReportsScreenState extends State<ReportsScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(context.t('by_category'),
-                  style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
+                  style: const TextStyle(
+                      fontWeight: FontWeight.w700, fontSize: 16)),
               const SizedBox(height: 14),
               SizedBox(
                 height: 190,
@@ -202,7 +205,8 @@ class _ReportsScreenState extends State<ReportsScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(context.t('by_week'),
-                  style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
+                  style: const TextStyle(
+                      fontWeight: FontWeight.w700, fontSize: 16)),
               const SizedBox(height: 18),
               SizedBox(
                 height: 180,
