@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import '../l10n/app_localizations_x.dart';
@@ -8,6 +7,7 @@ import '../providers/category_provider.dart';
 import '../providers/expense_provider.dart';
 import '../providers/settings_provider.dart';
 import '../services/csv_export_service.dart';
+import '../services/notification_service.dart';
 import '../theme/app_theme.dart';
 import '../utils/formatters.dart';
 import '../widgets/app_card.dart';
@@ -15,66 +15,118 @@ import '../widgets/language_toggle.dart';
 import '../widgets/option_picker_field.dart';
 import '../widgets/sign_out_dialog.dart';
 
-/// Currency, language, bill reminders, CSV export and sign out.
-/// Change password lives under Edit Profile (the account card), not here.
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
 
+  // CSV file export
   Future<void> _export(BuildContext context) async {
     final expenses = context.read<ExpenseProvider>().expenses;
     final categories = context.read<CategoryProvider>();
     final messenger = ScaffoldMessenger.of(context);
 
+    final isArabic = context.read<SettingsProvider>().languageCode == 'ar';
+
     if (expenses.isEmpty) {
-      messenger.showSnackBar(SnackBar(content: Text(context.rt('export_empty'))));
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(context.rt('export_empty')),
+        ),
+      );
       return;
     }
 
-    final csv = CsvExportService.build(
-      expenses: expenses,
-      categories: categories.byIdMap,
-      categoryName: context.rCategoryLabel,
-    );
+    try {
+      final csv = CsvExportService.build(
+        expenses: expenses,
+        categories: categories.byIdMap,
+        categoryName: context.rCategoryLabel,
+      );
 
-    await showDialog<void>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(ctx.t('export_csv')),
-        content: SizedBox(
-          width: double.maxFinite,
-          child: SingleChildScrollView(
-            child: SelectableText(
-              csv,
-              style: const TextStyle(fontFamily: 'monospace', fontSize: 12),
-            ),
+      CsvExportService.download(csv);
+
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(
+            isArabic ? 'تم بدء تحميل ملف CSV' : 'CSV download started',
           ),
         ),
-        actions: [
-          TextButton(
-              onPressed: () => Navigator.of(ctx).pop(),
-              child: Text(ctx.t('close'))),
-          FilledButton(
-            style: FilledButton.styleFrom(
-              minimumSize: const Size(0, 44),
-              padding: const EdgeInsets.symmetric(horizontal: 18),
-            ),
-            onPressed: () async {
-              final msg = ctx.rt('csv_copied');
-              await Clipboard.setData(ClipboardData(text: csv));
-              if (ctx.mounted) Navigator.of(ctx).pop();
-              messenger.showSnackBar(SnackBar(content: Text(msg)));
-            },
-            child: Text(ctx.t('copy')),
+      );
+    } catch (e) {
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(
+            isArabic
+                ? 'تعذر تصدير الملف، حاول مرة أخرى'
+                : 'Export failed. Please try again.',
           ),
-        ],
-      ),
-    );
+        ),
+      );
+    }
+  }
+
+  // Browser notification permission
+  Future<void> _toggleReminders(
+    BuildContext context,
+    SettingsProvider settings,
+    bool value,
+  ) async {
+    if (!value) {
+      await settings.setBillReminders(false);
+      return;
+    }
+
+    try {
+      final granted = await NotificationService.requestPermission();
+
+      debugPrint('Notification permission: $granted');
+
+      await settings.setBillReminders(granted);
+
+      if (!context.mounted) return;
+
+      if (granted) {
+        NotificationService.show(
+          title: 'Mizania',
+          body: settings.isArabic
+              ? 'تم تفعيل تذكيرات الفواتير'
+              : 'Bill reminders enabled',
+        );
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              settings.isArabic
+                  ? 'يرجى السماح بالإشعارات من إعدادات المتصفح'
+                  : 'Please allow notifications in browser settings',
+            ),
+          ),
+        );
+      }
+    } catch (e, stackTrace) {
+      debugPrint('Notification error: $e');
+      debugPrintStack(stackTrace: stackTrace);
+
+      await settings.setBillReminders(false);
+
+      if (!context.mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            settings.isArabic
+                ? 'تعذر تفعيل الإشعارات'
+                : 'Unable to enable notifications',
+          ),
+        ),
+      );
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     final settings = context.watch<SettingsProvider>();
     final user = context.watch<AuthProvider>().user;
+
     final currencyOptions = {
       for (final e in kCurrencies.entries) e.key: '${e.key} - ${e.value}',
     };
@@ -85,45 +137,67 @@ class SettingsScreen extends StatelessWidget {
           padding: const EdgeInsets.all(16),
           children: [
             Padding(
-              padding: const EdgeInsets.only(top: 4, bottom: 12),
-              child: Text(context.t('tab_settings'),
-                  style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800)),
+              padding: const EdgeInsets.only(
+                top: 4,
+                bottom: 12,
+              ),
+              child: Text(
+                context.t('tab_settings'),
+                style: const TextStyle(
+                  fontSize: 22,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
             ),
 
             // Account
             AppCard(
-              padding: const EdgeInsets.symmetric(vertical: 4),
+              padding: const EdgeInsets.symmetric(
+                vertical: 4,
+              ),
               child: ListTile(
                 leading: const CircleAvatar(
                   backgroundColor: Color(0xFFDDE8E1),
-                  child: Icon(Icons.person_outline, color: AppTheme.primary),
+                  child: Icon(
+                    Icons.person_outline,
+                    color: AppTheme.primary,
+                  ),
                 ),
-                title: Text(user?.name ?? '',
-                    style: const TextStyle(fontWeight: FontWeight.w700)),
+                title: Text(
+                  user?.name ?? '',
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
                 subtitle: Text(user?.email ?? ''),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () => Navigator.of(context).pushNamed('/edit-profile'),
               ),
             ),
+
             const SizedBox(height: 12),
 
-            // Currency + language
+            // Currency and language
             AppCard(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   OptionPickerField(
                     label: context.t('currency'),
-                    valueLabel:
-                        currencyOptions[settings.currencyCode] ?? settings.currencyCode,
+                    valueLabel: currencyOptions[settings.currencyCode] ??
+                        settings.currencyCode,
                     sheetTitle: context.t('currency'),
                     options: currencyOptions,
                     selectedKey: settings.currencyCode,
                     onChanged: settings.setCurrency,
                   ),
                   const SizedBox(height: 16),
-                  Text(context.t('language'),
-                      style: const TextStyle(fontWeight: FontWeight.w600)),
+                  Text(
+                    context.t('language'),
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
                   const SizedBox(height: 8),
                   LanguageToggle(
                     languageCode: settings.languageCode,
@@ -132,23 +206,37 @@ class SettingsScreen extends StatelessWidget {
                 ],
               ),
             ),
+
             const SizedBox(height: 12),
 
             // Bill reminders
             AppCard(
-              padding: const EdgeInsets.symmetric(horizontal: 8),
+              padding: const EdgeInsets.symmetric(
+                horizontal: 8,
+              ),
               child: SwitchListTile(
-                title: Text(context.t('bill_reminders'),
-                    style: const TextStyle(fontWeight: FontWeight.w600)),
-                subtitle: Text(context.t('bill_reminders_hint'),
-                    style: const TextStyle(fontSize: 12)),
+                title: Text(
+                  context.t('bill_reminders'),
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                subtitle: Text(
+                  context.t('bill_reminders_hint'),
+                  style: const TextStyle(fontSize: 12),
+                ),
                 value: settings.billRemindersEnabled,
-                onChanged: settings.setBillReminders,
+                onChanged: (value) => _toggleReminders(
+                  context,
+                  settings,
+                  value,
+                ),
               ),
             ),
+
             const SizedBox(height: 12),
 
-            // Export
+            // CSV file download
             AppCard(
               child: Row(
                 children: [
@@ -156,35 +244,56 @@ class SettingsScreen extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(context.t('export_expenses'),
-                            style: const TextStyle(fontWeight: FontWeight.w600)),
+                        Text(
+                          context.t('export_expenses'),
+                          style: const TextStyle(
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
                         const SizedBox(height: 2),
-                        Text(context.t('export_expenses_hint'),
-                            style: const TextStyle(
-                                fontSize: 12, color: AppTheme.mutedText)),
+                        Text(
+                          context.t('export_expenses_hint'),
+                          style: const TextStyle(
+                            fontSize: 12,
+                            color: AppTheme.mutedText,
+                          ),
+                        ),
                       ],
                     ),
                   ),
                   const SizedBox(width: 10),
                   OutlinedButton.icon(
                     onPressed: () => _export(context),
-                    icon: const Icon(Icons.download, size: 18),
+                    icon: const Icon(
+                      Icons.download,
+                      size: 18,
+                    ),
                     label: Text(context.t('export_csv')),
                   ),
                 ],
               ),
             ),
+
             const SizedBox(height: 12),
 
-            // Links
+            // Sign out
             AppCard(
-              padding: const EdgeInsets.symmetric(vertical: 4),
+              padding: const EdgeInsets.symmetric(
+                vertical: 4,
+              ),
               child: Column(
                 children: [
                   ListTile(
-                    leading: const Icon(Icons.logout, color: AppTheme.danger),
-                    title: Text(context.t('sign_out'),
-                        style: const TextStyle(color: AppTheme.danger)),
+                    leading: const Icon(
+                      Icons.logout,
+                      color: AppTheme.danger,
+                    ),
+                    title: Text(
+                      context.t('sign_out'),
+                      style: const TextStyle(
+                        color: AppTheme.danger,
+                      ),
+                    ),
                     onTap: () => confirmAndSignOut(context),
                   ),
                 ],
