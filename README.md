@@ -5,6 +5,15 @@
 
 **Section F11 | Group 04 | Phase 4: Final Application and Demonstration**
 
+
+## Live Application
+
+Mizania is deployed on Firebase Hosting.
+
+**Live Demo:** https://mizania-7ec21.web.app
+
+The application can be accessed directly using Google Chrome without installing Flutter or configuring Firebase locally.
+
 ## 1. Project Overview
 
 Mizania is a Flutter budgeting application designed to help university students manage their monthly expenses, organize category budgets, track savings goals, and understand their spending patterns.
