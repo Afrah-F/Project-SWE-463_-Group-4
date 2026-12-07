@@ -89,7 +89,7 @@ A regular Chrome browser session is recommended for notification testing.
 | F08 | Settings, language, currency, CSV and reminders | Implemented for the selected web platform, with notification limitations |
 | F09 | Account management and profile editing | Live Firebase account creation, sign-in and sign-out were observed. The Chrome widget test covered profile editing with local test services. |
 
-The nine features are carried forward from the approved project scope. Essential and optional classifications must be confirmed against the original approved requirements.
+The nine features are carried forward from the approved project scope.
 
 ## 4. Improvements from Phase 3 to Phase 4
 
