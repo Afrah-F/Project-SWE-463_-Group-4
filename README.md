@@ -12,11 +12,11 @@ Mizania is deployed on Firebase Hosting.
 
 **Live Demo:** https://mizania-7ec21.web.app
 
-The application can be accessed directly using Google Chrome without installing Flutter or configuring Firebase locally.
+Open the live demo in Chrome to try Mizania without installing Flutter. The source submitted for grading is published under [`final-submission`](https://github.com/Afrah-F/Project-SWE-463_-Group-4/releases/tag/final-submission).
 
 ## 1. Project Overview
 
-Mizania is a Flutter budgeting application designed to help university students manage their monthly expenses, organize category budgets, track savings goals, and understand their spending patterns.
+Mizania helps university students see what they have spent, what they can still spend this month, and how close they are to a savings goal.
 
 The application supports English and Arabic, including right-to-left layouts. Phase 4 extends the existing prototype with Firebase Authentication, SQLite persistence, CSV file downloads, and functional browser-based bill reminders.
 
@@ -79,7 +79,7 @@ A regular Chrome browser session is recommended for notification testing.
 
 | ID | Approved Feature | Implementation Status |
 |---|---|---|
-| F01 | Onboarding, language and currency selection | Implemented; final retest pending |
+| F01 | Onboarding, language and currency selection | Implemented. The Chrome widget test covered the welcome screen and the skip-to-sign-up flow. |
 | F02 | Monthly budgets and category limits | Implemented; basic calculations verified |
 | F03 | Expense logging and monthly recurring expenses | Implemented; expense persistence verified |
 | F04 | Expense history, search, filtering, editing and deletion | Implemented; final retest pending |
@@ -87,7 +87,7 @@ A regular Chrome browser session is recommended for notification testing.
 | F06 | Savings goals and deposits | Implemented; persistence verified |
 | F07 | Monthly spending reports and charts | Implemented; final synchronization retest pending |
 | F08 | Settings, language, currency, CSV and reminders | Implemented for the selected web platform, with notification limitations |
-| F09 | Account management and profile editing | Firebase integration implemented; basic authentication verified; profile and password retesting pending |
+| F09 | Account management and profile editing | Live Firebase account creation, sign-in and sign-out were observed. The Chrome widget test covered profile editing with local test services. |
 
 The nine features are carried forward from the approved project scope. Essential and optional classifications must be confirmed against the original approved requirements.
 
@@ -298,20 +298,15 @@ The current implementation requires the application to remain open. Background d
 
 ## 13. Application Screenshots
 
-Add representative screenshots of the final application here before submission.
+We captured these screens during the Phase 4 run in Chrome.
 
-Suggested screenshots:
+**Recurring bill reminder.** Home shows SAR 50 spent under Subscriptions. Chrome displays a reminder for a bill due tomorrow.
 
-- Onboarding and Sign Up
-- Home and Monthly Budgets
-- Expense History
-- Savings Goal
-- Spending Reports
-- Settings
-- Arabic Interface
-- Firebase Authentication Evidence
-- CSV File Export
-- Recurring Bill Notification
+![Mizania Home and a Chrome notification for a bill due tomorrow](docs/screenshots/phase4-recurring-reminder.png)
+
+**CSV export.** Excel shows the downloaded SAR 25 Food expense, along with its date, note and recurrence flag.
+
+![The exported Food expense in Excel](docs/screenshots/phase4-export-in-excel.png)
 
 ## 14. Testing and Verification
 
@@ -322,29 +317,28 @@ dart format lib test
 flutter analyze
 ```
 
-The final full-project analyzer result must be recorded before submission.
+A full analyzer result for the [tagged commit](https://github.com/Afrah-F/Project-SWE-463_-Group-4/commit/aa2935586d375a6d2869b6514eb01735e100b2d9) has yet to be recorded in this README.
 
 ### Automated Testing
 
-Run the complete test suite:
+The team recorded **11 passes** across the validation, recurrence, local auth/data and password-field tests. Run those files with the default Flutter test runner.
 
 ```bash
-flutter test
+flutter test test/validators_test.dart test/recurring_service_test.dart \
+  test/auth_and_data_test.dart test/password_field_test.dart
 ```
 
-The following four test files were executed successfully:
+The widget test imports browser-specific code. Run it in Chrome.
 
 ```bash
-flutter test test/validators_test.dart test/recurring_service_test.dart test/auth_and_data_test.dart test/password_field_test.dart
+flutter test --platform chrome test/widget_test.dart
 ```
 
-**Selected automated test result: 11 passed, 0 failed.**
-
-These tests cover validation, recurring expense logic, legacy local authentication and persistence, and password-field behavior.
-
-The complete test suite is not yet passing. The remaining widget test encounters compatibility issues with web-specific libraries in the default test environment. Browser-based test execution also stalled.
+Sara ran this command on 7 December 2026 while preparing [PR #27](https://github.com/Afrah-F/Project-SWE-463_-Group-4/pull/27). It finished with **1 test passed**. The test uses local services and covers onboarding, sign-up validation, adding an expense, editing a profile and signing out. The live Firebase and SQLite results below come from the team's earlier manual Chrome run.
 
 ### Manual Testing Results
+
+The table records observations from the team’s earlier Phase 4 Chrome session. Checks on the tagged commit still need a separate record.
 
 | Test | Observed Result | Status |
 |---|---|---|
@@ -362,8 +356,7 @@ The complete test suite is not yet passing. The remaining widget test encounters
 | Recurring bill reminder | Reminder delivered for a bill due tomorrow | Passed |
 | Duplicate reminder prevention | Reminder did not repeat after refresh | Passed |
 | Account isolation | Final verification required | Pending |
-| Profile and password changes | Final verification required | Pending |
-| Full widget test | Test environment compatibility issue | Unresolved |
+| Live profile and password changes | The automated profile check used local services. Live account changes still need a check. | Pending |
 | Complete feature regression | Final verification required | Pending |
 
 ## 15. Known Limitations
@@ -379,23 +372,17 @@ The complete test suite is not yet passing. The remaining widget test encounters
 
 The web-specific notification behavior and platform scope require instructor confirmation where they differ from the approved design.
 
-Unresolved essential-feature verification and automated testing are tracked as submission blockers rather than completed work.
+The testing section records the Chrome run and lists the remaining release checks.
 
 ## 16. Team Members and Contributions
 
-| Team Member | Phase 3 Responsibilities |
-|---|---|
-| Sara Esmaeil | Foundation, onboarding, authentication, Home, History and Savings |
-| Ghadeer Alsanonah | Expenses, categories, budgets and recurring expenses |
-| Afrah Alsubhi | Reports, Settings, CSV export and account management |
+| Team member | Phase 4 work recorded in GitHub | Evidence |
+|---|---|---|
+| Sara Esmaeil | Set up Firebase Web and the auth adapter. Connected Firebase and SQLite at startup, then fixed the profile widget test. Published the final tag. | [PR #22](https://github.com/Afrah-F/Project-SWE-463_-Group-4/pull/22), [`8ee8aec`](https://github.com/Afrah-F/Project-SWE-463_-Group-4/commit/8ee8aec); [PR #27](https://github.com/Afrah-F/Project-SWE-463_-Group-4/pull/27), [`ea2ab9a`](https://github.com/Afrah-F/Project-SWE-463_-Group-4/commit/ea2ab9a); [final release](https://github.com/Afrah-F/Project-SWE-463_-Group-4/releases/tag/final-submission) |
+| Ghadeer Alsanonah | Added CSV downloads and browser reminder permissions, scheduled reminder checks in the app shell, and documented setup, testing and limitations. | [PR #26](https://github.com/Afrah-F/Project-SWE-463_-Group-4/pull/26); [`35b70fe`](https://github.com/Afrah-F/Project-SWE-463_-Group-4/commit/35b70fe), [`3cdec61`](https://github.com/Afrah-F/Project-SWE-463_-Group-4/commit/3cdec61), [`e0c220d`](https://github.com/Afrah-F/Project-SWE-463_-Group-4/commit/e0c220d) |
+| Afrah Alsubhi | Implemented SQLite persistence and improved recurring expense handling. Merged the Settings and reminders PR, updated the README with the live demo, and configured Firebase Hosting. Ran the earlier Phase 4 Chrome demo. | [PR #24](https://github.com/Afrah-F/Project-SWE-463_-Group-4/pull/24), [`e322290`](https://github.com/Afrah-F/Project-SWE-463_-Group-4/commit/e322290); [PR #26](https://github.com/Afrah-F/Project-SWE-463_-Group-4/pull/26) merge; [`1c55846`](https://github.com/Afrah-F/Project-SWE-463_-Group-4/commit/1c55846); [PR #28](https://github.com/Afrah-F/Project-SWE-463_-Group-4/pull/28), [`25169c6`](https://github.com/Afrah-F/Project-SWE-463_-Group-4/commit/25169c6) |
 
-Phase 3 contribution evidence:
-
-- Sara Esmaeil: PR #5 and PR #14
-- Ghadeer Alsanonah: PR #10
-- Afrah Alsubhi: PR #15
-
-Phase 4 contributions and corresponding GitHub commits, issues, and pull requests must be confirmed and added before final submission.
+Earlier Phase 3 work is recorded in [PR #5](https://github.com/Afrah-F/Project-SWE-463_-Group-4/pull/5) and [PR #14](https://github.com/Afrah-F/Project-SWE-463_-Group-4/pull/14) for Sara, [PR #10](https://github.com/Afrah-F/Project-SWE-463_-Group-4/pull/10) for Ghadeer and [PR #15](https://github.com/Afrah-F/Project-SWE-463_-Group-4/pull/15) for Afrah.
 
 ## 17. References and Licenses
 
@@ -420,24 +407,12 @@ During Phase 3, ChatGPT supported design review, documentation refinement, and F
 
 During Phase 4, ChatGPT provided implementation code suggestions and replacement file contents for Firebase Authentication, SQLite persistence, CSV downloads, browser notifications, and related integration changes. It also assisted with debugging, testing instructions, and documentation preparation.
 
-The student integrated the changes locally and performed manual verification. The team must review and understand the submitted implementation and ensure that the extent of AI assistance complies with the instructor's academic integrity requirements.
+The team integrated the code and ran the checks described above. ChatGPT also helped diagnose the widget test failure and revise the Phase 4 documentation.
 
 ## 19. Repository and Final Submission
 
-**Repository:**
+The source submitted for grading is the [GitHub release `final-submission`](https://github.com/Afrah-F/Project-SWE-463_-Group-4/releases/tag/final-submission), published on 7 December 2026. It points to [`aa2935586d375a6d2869b6514eb01735e100b2d9`](https://github.com/Afrah-F/Project-SWE-463_-Group-4/commit/aa2935586d375a6d2869b6514eb01735e100b2d9) and includes the app integration in [PR #27](https://github.com/Afrah-F/Project-SWE-463_-Group-4/pull/27) and Firebase Hosting configuration in [PR #28](https://github.com/Afrah-F/Project-SWE-463_-Group-4/pull/28).
 
-https://github.com/Afrah-F/Project-SWE-463_-Group-4
-
-**Required final Git tag:**
-
-`final-submission`
-
-**Final report:**
-
-`Group04_Phase4_Final.pdf`
-
-**Target platform:**
-
-Flutter Web – Google Chrome
-
-The final tag must be created only after the required verification checks are completed and the team confirms the exact submission version.
+- **Repository** [SWE 463 Group 04](https://github.com/Afrah-F/Project-SWE-463_-Group-4)
+- **Submitted report** `Group04_Phase4_Final.pdf`
+- **Target** Flutter Web in Google Chrome
