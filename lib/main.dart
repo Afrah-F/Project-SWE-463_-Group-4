@@ -1,26 +1,32 @@
 import 'package:flutter/material.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:firebase_core/firebase_core.dart';
 
+import 'firebase_options.dart';
 import 'app.dart';
-import 'services/auth_service.dart';
-import 'services/data_repository.dart';
+import 'services/firebase_auth_service.dart';
+import 'services/sqlite_data_repository.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  // Date names for English and Arabic (used by History, Reports, date picker).
+  await Firebase.initializeApp(
+    options: DefaultFirebaseOptions.currentPlatform,
+  );
+
   await initializeDateFormatting();
 
   final prefs = await SharedPreferences.getInstance();
 
+  final repository = SqliteDataRepository();
+  await repository.initialize();
+
   runApp(
     MizaniaApp(
       prefs: prefs,
-      // Phase 3 uses the on-device services below. Phase 4: replace them with
-      // a FirebaseAuthService and an sqflite-based DataRepository.
-      authService: LocalAuthService(prefs),
-      repository: LocalDataRepository(prefs),
+      authService: FirebaseAuthService(),
+      repository: repository,
     ),
   );
 }
