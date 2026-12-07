@@ -296,18 +296,6 @@ The current implementation requires the application to remain open. Background d
 | crypto | Legacy local authentication and associated tests |
 | cupertino_icons | UI icons |
 
-## 13. Application Screenshots
-
-We captured these screens during the Phase 4 run in Chrome.
-
-**Recurring bill reminder.** Home shows SAR 50 spent under Subscriptions. Chrome displays a reminder for a bill due tomorrow.
-
-![Mizania Home and a Chrome notification for a bill due tomorrow](docs/screenshots/phase4-recurring-reminder.png)
-
-**CSV export.** Excel shows the downloaded SAR 25 Food expense, along with its date, note and recurrence flag.
-
-![The exported Food expense in Excel](docs/screenshots/phase4-export-in-excel.png)
-
 ## 14. Testing and Verification
 
 ### Code Analysis
