@@ -24,11 +24,11 @@ The application supports English and Arabic, including right-to-left layouts. Ph
 
 ### Requirements
 
-- Flutter SDK and Dart SDK
+- Flutter 3.47 or later and Dart 3.13 or later, as specified by the lockfile
 - Google Chrome
 - Internet connection for Firebase Authentication
 - Firebase project with Email/Password authentication enabled
-- Firebase CLI and FlutterFire CLI for configuration
+- Firebase CLI and FlutterFire CLI if you need to configure a Firebase project or deploy to Hosting
 
 ### Firebase web configuration
 
@@ -75,7 +75,20 @@ Using a consistent hostname and port allows browser-local data to remain accessi
 
 A regular Chrome browser session is recommended for notification testing.
 
+### Build the Web Release
+
+To verify the release from a fresh checkout, check out `final-submission`. Confirm that `git rev-parse --short HEAD` prints `aa29355`. Then create the ignored Firebase configuration file described above and run:
+
+```bash
+flutter pub get
+flutter build web --dart-define-from-file=.mizania.local.json
+```
+
+Flutter writes the web build to `build/web/`. The build result from a fresh checkout still needs to be recorded.
+
 ## 3. Phase 4 Feature Status
+
+The nine features below are the approved project scope. The scope record lists no separate optional features, so all nine are essential.
 
 | ID | Approved Feature | Implementation Status |
 |---|---|---|
@@ -88,8 +101,6 @@ A regular Chrome browser session is recommended for notification testing.
 | F07 | Monthly spending reports and charts | Implemented; final synchronization retest pending |
 | F08 | Settings, language, currency, CSV and reminders | Implemented for the selected web platform, with notification limitations |
 | F09 | Account management and profile editing | Live Firebase account creation, sign-in and sign-out were observed. The Chrome widget test covered profile editing with local test services. |
-
-The nine features are carried forward from the approved project scope.
 
 ## 4. Improvements from Phase 3 to Phase 4
 
@@ -296,6 +307,18 @@ The current implementation requires the application to remain open. Background d
 | crypto | Legacy local authentication and associated tests |
 | cupertino_icons | UI icons |
 
+## 13. Application Screenshots
+
+These screenshots come from the team’s Phase 4 Chrome run.
+
+**Home and bill reminders.** Home shows SAR 50 spent under Subscriptions, and Chrome displays the reminder for a bill due tomorrow.
+
+![Mizania Home and the Chrome bill reminder](docs/screenshots/phase4-recurring-reminder.png)
+
+**CSV export.** Excel shows the downloaded SAR 25 Food expense and its date, note and recurrence flag.
+
+![The Food expense from Mizania opened in Excel](docs/screenshots/phase4-export-in-excel.png)
+
 ## 14. Testing and Verification
 
 ### Code Analysis
@@ -305,24 +328,42 @@ dart format lib test
 flutter analyze
 ```
 
-A full analyzer result for the [tagged commit](https://github.com/Afrah-F/Project-SWE-463_-Group-4/commit/aa2935586d375a6d2869b6514eb01735e100b2d9) has yet to be recorded in this README.
+`flutter analyze` was run on the [tagged commit](https://github.com/Afrah-F/Project-SWE-463_-Group-4/commit/aa2935586d375a6d2869b6514eb01735e100b2d9) on 8 December 2026. It reported **38 issues: 0 errors and 0 warnings**. All 38 are info-level `deprecated_member_use` notices for `package:flutter/material.dart` and the Material and Cupertino localization delegates, which Flutter deprecated after v3.47.0-0.0.pre.
 
 ### Automated Testing
 
-The team recorded **11 passes** across the validation, recurrence, local auth/data and password-field tests. Run those files with the default Flutter test runner.
+Sara ran all 12 test cases on the `final-submission` tag (commit `aa29355`) on 8 December 2026. All passed. The checkout had only Flutter-generated changes to the lockfile and plugin registration files, which stayed local. A build from a fresh checkout still needs to be recorded.
+
+| Test file | Cases | What it covers | Runner |
+|---|---:|---|---|
+| `test/validators_test.dart` | 3 | Amount, category limit, email and password rules | Dart VM |
+| `test/recurring_service_test.dart` | 3 | Monthly recurring expense copies | Dart VM |
+| `test/auth_and_data_test.dart` | 4 | Local sign-up and sign-in, duplicate email and password change, profile edits, per-user expense persistence | Dart VM |
+| `test/password_field_test.dart` | 1 | Password show/hide control | Dart VM |
+| `test/widget_test.dart` | 1 | Onboarding, sign-up validation, adding an expense, editing a profile and signing out, using local test services | Chrome |
+
+Run the four Dart VM files (**11 passes**):
 
 ```bash
 flutter test test/validators_test.dart test/recurring_service_test.dart \
   test/auth_and_data_test.dart test/password_field_test.dart
 ```
 
-The widget test imports browser-specific code. Run it in Chrome.
+The widget test imports browser-specific code, so a plain `flutter test` cannot load it on the Dart VM. Run it in Chrome (**1 pass**):
 
 ```bash
 flutter test --platform chrome test/widget_test.dart
 ```
 
-Sara ran this command on 7 December 2026 while preparing [PR #27](https://github.com/Afrah-F/Project-SWE-463_-Group-4/pull/27). It finished with **1 test passed**. The test uses local services and covers onboarding, sign-up validation, adding an expense, editing a profile and signing out. The live Firebase and SQLite results below come from the team's earlier manual Chrome run.
+In the Chrome run the reminder check logs "Bill reminder check failed" because the test browser has no Notification API. The app catches the error and the test passes. Reminder delivery is evidenced by the manual Chrome run below.
+
+### Manual Chrome Walkthrough
+
+1. Use a test account in Chrome. Try submitting an empty sign-in form and check that required-field validation appears, then sign in.
+2. For an account with no expenses, Home starts at SAR 3,050. Add a SAR 25 expense under Food. Check that Home shows SAR 3,025 remaining and that the entry appears in History and counts toward the Food category budget.
+3. Refresh Chrome at the same address and in the same profile. Check that the expense is still there. Set a SAR 200 savings goal, add SAR 50 and verify 25% progress after refresh.
+4. Export a CSV from Settings and open it in a spreadsheet. With browser notifications allowed, test a recurring expense due tomorrow while the app stays open. Check for a duplicate reminder after refresh.
+5. Sign out. Use a second test account for the account-isolation check and record whether it can see any records from the first account.
 
 ### Manual Testing Results
 
@@ -349,7 +390,7 @@ The table records observations from the team’s earlier Phase 4 Chrome session.
 
 ## 15. Known Limitations
 
-- The current target platform is Google Chrome.
+- The current target platform is Google Chrome. No Android APK has been built or demonstrated.
 - Financial data is stored locally within the browser and is not synchronized across devices.
 - Clearing browser storage may remove locally stored financial records.
 - Bill reminders require the application to remain open.
@@ -357,6 +398,7 @@ The table records observations from the team’s earlier Phase 4 Chrome session.
 - Firebase Authentication requires internet access for online account operations.
 - Western numerals are used in both supported languages.
 - Existing Phase 3 financial data is not automatically migrated into SQLite.
+- A plain `flutter test` cannot load `test/widget_test.dart` on the Dart VM; run it with `--platform chrome`.
 
 The web-specific notification behavior and platform scope require instructor confirmation where they differ from the approved design.
 
@@ -366,9 +408,9 @@ The testing section records the Chrome run and lists the remaining release check
 
 | Team member | Phase 4 work recorded in GitHub | Evidence |
 |---|---|---|
-| Sara Esmaeil | Set up Firebase Web and the auth adapter. Connected Firebase and SQLite at startup, then fixed the profile widget test. Published the final tag. | [PR #22](https://github.com/Afrah-F/Project-SWE-463_-Group-4/pull/22), [`8ee8aec`](https://github.com/Afrah-F/Project-SWE-463_-Group-4/commit/8ee8aec); [PR #27](https://github.com/Afrah-F/Project-SWE-463_-Group-4/pull/27), [`ea2ab9a`](https://github.com/Afrah-F/Project-SWE-463_-Group-4/commit/ea2ab9a); [final release](https://github.com/Afrah-F/Project-SWE-463_-Group-4/releases/tag/final-submission) |
+| Sara Esmaeil | Handled packets 1 and 3. Prepared the Flutter dependencies and Firebase auth adapter, connected the existing Firebase setup and SQLite at startup, and fixed the profile widget test. Published the final tag. | [PR #22](https://github.com/Afrah-F/Project-SWE-463_-Group-4/pull/22), [`8ee8aec`](https://github.com/Afrah-F/Project-SWE-463_-Group-4/commit/8ee8aec); [PR #27](https://github.com/Afrah-F/Project-SWE-463_-Group-4/pull/27), [`ea2ab9a`](https://github.com/Afrah-F/Project-SWE-463_-Group-4/commit/ea2ab9a); [final release](https://github.com/Afrah-F/Project-SWE-463_-Group-4/releases/tag/final-submission) |
 | Ghadeer Alsanonah | Added CSV downloads and browser reminder permissions, scheduled reminder checks in the app shell, and documented setup, testing and limitations. | [PR #26](https://github.com/Afrah-F/Project-SWE-463_-Group-4/pull/26); [`35b70fe`](https://github.com/Afrah-F/Project-SWE-463_-Group-4/commit/35b70fe), [`3cdec61`](https://github.com/Afrah-F/Project-SWE-463_-Group-4/commit/3cdec61), [`e0c220d`](https://github.com/Afrah-F/Project-SWE-463_-Group-4/commit/e0c220d) |
-| Afrah Alsubhi | Implemented SQLite persistence and improved recurring expense handling. Merged the Settings and reminders PR, updated the README with the live demo, and configured Firebase Hosting. Ran the earlier Phase 4 Chrome demo. | [PR #24](https://github.com/Afrah-F/Project-SWE-463_-Group-4/pull/24), [`e322290`](https://github.com/Afrah-F/Project-SWE-463_-Group-4/commit/e322290); [PR #26](https://github.com/Afrah-F/Project-SWE-463_-Group-4/pull/26) merge; [`1c55846`](https://github.com/Afrah-F/Project-SWE-463_-Group-4/commit/1c55846); [PR #28](https://github.com/Afrah-F/Project-SWE-463_-Group-4/pull/28), [`25169c6`](https://github.com/Afrah-F/Project-SWE-463_-Group-4/commit/25169c6) |
+| Afrah Alsubhi | Set up the team’s Firebase web app and configured Firebase Hosting. Implemented SQLite persistence and improved recurring expense handling. Merged the Settings and reminders PR, updated the README with the live demo, and ran the earlier Phase 4 Chrome demo. | [PR #24](https://github.com/Afrah-F/Project-SWE-463_-Group-4/pull/24), [`e322290`](https://github.com/Afrah-F/Project-SWE-463_-Group-4/commit/e322290); [PR #26](https://github.com/Afrah-F/Project-SWE-463_-Group-4/pull/26) merge; [`1c55846`](https://github.com/Afrah-F/Project-SWE-463_-Group-4/commit/1c55846); [PR #28](https://github.com/Afrah-F/Project-SWE-463_-Group-4/pull/28), [`25169c6`](https://github.com/Afrah-F/Project-SWE-463_-Group-4/commit/25169c6) |
 
 Earlier Phase 3 work is recorded in [PR #5](https://github.com/Afrah-F/Project-SWE-463_-Group-4/pull/5) and [PR #14](https://github.com/Afrah-F/Project-SWE-463_-Group-4/pull/14) for Sara, [PR #10](https://github.com/Afrah-F/Project-SWE-463_-Group-4/pull/10) for Ghadeer and [PR #15](https://github.com/Afrah-F/Project-SWE-463_-Group-4/pull/15) for Afrah.
 
@@ -385,15 +427,25 @@ Earlier Phase 3 work is recorded in [PR #5](https://github.com/Afrah-F/Project-S
 - FL Chart: https://pub.dev/packages/fl_chart
 - Notifications API: https://developer.mozilla.org/en-US/docs/Web/API/Notifications_API
 
-Third-party packages remain subject to their respective licenses. Package versions and licenses should be checked against the final dependency list.
+### License and Asset Credits
 
-External assets, icons, and other resources must be credited according to their original sources and licenses.
+| Component | License or source |
+|---|---|
+| Flutter SDK and localization delegates | [BSD 3-Clause](https://github.com/flutter/flutter/blob/master/LICENSE) |
+| Firebase plugins | BSD 3-Clause. [firebase_core](https://pub.dev/packages/firebase_core/license) and [firebase_auth](https://pub.dev/packages/firebase_auth/license) |
+| Provider, charts, identifiers and icon package | MIT. [provider](https://pub.dev/packages/provider/license), [fl_chart](https://pub.dev/packages/fl_chart/license), [uuid](https://pub.dev/packages/uuid/license) and [cupertino_icons](https://pub.dev/packages/cupertino_icons/license) |
+| SQLite packages | BSD 2-Clause. [sqflite_common](https://pub.dev/packages/sqflite_common/license) and [sqflite_common_ffi_web](https://pub.dev/packages/sqflite_common_ffi_web/license) |
+| Preferences, formatting, browser APIs and hashing | BSD 3-Clause. [shared_preferences](https://pub.dev/packages/shared_preferences/license), [intl](https://pub.dev/packages/intl/license), [web](https://pub.dev/packages/web/license) and [crypto](https://pub.dev/packages/crypto/license) |
+
+Package versions are recorded in `pubspec.lock`. The screenshots were captured by Group 04 during the Phase 4 Chrome run. The supplied project records identify the Mizania logo at `assets/images/logo.png`. Its original creator and license were not documented in those records.
 
 ## 18. AI Assistance Disclosure
 
 During Phase 3, ChatGPT supported design review, documentation refinement, and Flutter debugging. Builder.io was used for AI-assisted UI prototyping. Claude assisted with drafting Flutter implementation components, tests, and documentation.
 
 During Phase 4, ChatGPT provided implementation code suggestions and replacement file contents for Firebase Authentication, SQLite persistence, CSV downloads, browser notifications, and related integration changes. It also assisted with debugging, testing instructions, and documentation preparation.
+
+Claude was also used to compare the final report and this README with the assignment requirements and to update their testing, feature-status and contribution sections from the repository history and the recorded test output.
 
 The team integrated the code and ran the checks described above. ChatGPT also helped diagnose the widget test failure and revise the Phase 4 documentation.
 
@@ -404,3 +456,4 @@ The source submitted for grading is the [GitHub release `final-submission`](http
 - **Repository** [SWE 463 Group 04](https://github.com/Afrah-F/Project-SWE-463_-Group-4)
 - **Submitted report** `Group04_Phase4_Final.pdf`
 - **Target** Flutter Web in Google Chrome
+- **Release assets** GitHub source archives. No Android APK was supplied for this web release.
